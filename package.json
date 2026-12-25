@@ -1,0 +1,17 @@
+{
+  "name": "cosmiclekh-pdf-watermark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Apply Hindi and English watermarks to PDFs locally in your browser.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-devanagari": "5.3.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "4.10.38"
+  }
+}
