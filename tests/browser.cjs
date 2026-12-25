@@ -4,13 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 
 (async()=>{
-  const browser = await chromium.launch({channel:'msedge'});
+  const browser = await chromium.launch({channel:process.env.CI?'chromium':'msedge'});
   try {
     const p = await browser.newPage({viewport:{width:1280,height:930}});
     p.setDefaultTimeout(6000);
     p.on('pageerror',console.error);
     p.on('console',msg=>{ if(msg.type()==='error') console.error(msg.text()); });
-    await p.goto('http://127.0.0.1:4873/');
+    await p.goto('http://127.0.0.1:4874/');
     await p.waitForSelector('#save:enabled');
     await p.screenshot({path:'preview.png'});
     const doc = await PDFDocument.create();
@@ -21,7 +21,7 @@ const fs = require('node:fs/promises');
     }
     await p.setInputFiles('#file',{name:'example.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())});
     await p.waitForFunction(()=>document.querySelector('#filename').textContent==='example.pdf');
-    await p.fill('#text','मोहित कुमार • CosmicLekh');
+    await p.fill('#text','आर्या शर्मा • CosmicLekh');
     await p.fill('#pages','5');
     assert(await p.isDisabled('#save'));
     await p.fill('#pages','1,3–4');
@@ -51,6 +51,40 @@ const fs = require('node:fs/promises');
       assert.equal(ink,expected);
       if(await p.isEnabled('#next')) await p.click('#next');
     }
-    console.log('Browser export and re-render passed');
+    const download=async()=>{
+      const [d]=await Promise.all([p.waitForEvent('download'),p.click('#save')]);
+      return fs.readFile(await d.path());
+    };
+    await p.click('#lang');
+    assert.equal(await p.textContent('h1'),'PDF वॉटरमार्क');
+    await p.selectOption('#position','custom');
+    await p.locator('#layer').click({position:{x:90,y:60}});
+    await p.locator('summary').click();
+    await p.fill('#presetName','Class');
+    await p.click('#remember');
+    await p.reload();
+    await p.waitForSelector('#save:enabled');
+    await p.locator('summary').click();
+    await p.click('#apply');
+    assert.equal(await p.inputValue('#text'),'आर्या शर्मा • CosmicLekh');
+    assert.equal(await p.inputValue('#position'),'custom');
+    await p.click('#forget');
+    await p.click('[data-mode=logo]');
+    await p.setInputFiles('#logo','preview.png');
+    await p.waitForSelector('#save:enabled');
+    assert.equal((await PDFDocument.load(await download())).getPageCount(),2);
+    await p.click('[data-mode=names]');
+    await p.setInputFiles('#csv',{name:'names.csv',mimeType:'text/csv',buffer:Buffer.from('name\nआर्या\nRavi')});
+    await p.waitForSelector('#save:enabled');
+    await p.setInputFiles('#file',['one','two'].map(name=>({name:name+'.pdf',mimeType:'application/pdf',buffer:saved})));
+    await p.waitForSelector('#queue:visible');
+    await p.selectOption('#queue','1');
+    await p.waitForFunction(()=>document.querySelector('#filename').textContent==='two.pdf');
+    await p.selectOption('#student','1');
+    const results=require('fflate').unzipSync(await download());
+    assert.equal(Object.keys(results).length,4);
+    assert.notDeepEqual(results['001-one-watermarked.pdf'],results['002-one-watermarked.pdf']);
+    for (const data of Object.values(results)) assert.equal((await PDFDocument.load(data)).getPageCount(),4);
+    console.log('Browser checks passed including mixed script, templates, logo and 4 personalised PDFs');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

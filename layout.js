@@ -12,7 +12,7 @@ export function pagesFor(value, count) {
 }
 
 // Positions are measured from the upper left of the visible, rotated crop.
-export function placements(w,h,ratio,{position,size,angle}) {
+export function placements(w,h,ratio,{position,size,angle,px=.5,py=.5}) {
   const rad = angle*Math.PI/180;
   const c = Math.abs(Math.cos(rad)), s = Math.abs(Math.sin(rad));
   const tile = position === 'tile';
@@ -21,6 +21,10 @@ export function placements(w,h,ratio,{position,size,angle}) {
   const width = Math.min(cw*size/100, cw*.92/(c+s*ratio), ch*.92/(s+c*ratio));
   const height = width*ratio;
   const inset = (width*s+height*c)/2 + h*.04;
+  if (position==='custom') {
+    const dx=(width*c+height*s)/2,dy=(width*s+height*c)/2;
+    return [{x:Math.max(dx,Math.min(w-dx,w*px)),y:Math.max(dy,Math.min(h-dy,h*py)),width,height,angle}];
+  }
   return Array.from({length:cols*rows},(_,i)=>({
     x:(i%cols+.5)*cw,
     y:position==='top'?inset:position==='bottom'?h-inset:(Math.floor(i/cols)+.5)*ch,
