@@ -1,48 +1,43 @@
-# CosmicLekh PDF Watermark
+# CosmicMark
 
-Add Hindi, English or mixed text to selected pages of a PDF. Preview the result, change the colour, angle, size and opacity, then save a separate copy. Use the centre, top, bottom or repeating layout.
+[Open the live editor](https://cosmicmark-by-cosmiclekh.mohit-kushwa-5461.chatgpt.site) · [Sample CSV](example.csv) · [हिन्दी गाइड](HINDI.md) · [Report a bug or share feedback](https://github.com/speedymohit/cosmicmark/issues/new/choose)
 
-![Desktop preview of the sample document](preview.png)
+CosmicMark is a free browser tool for teachers and publishers who want to mark PDFs without uploading their documents or student lists. It works with Hindi and English text, PNG and JPEG logos, and personalised copies from CSV.
 
-## Windows
+![CosmicMark desktop preview](preview.png)
 
-Install Node.js 22 or 24 with npm. Extract the entire project and double-click **Start-Watermark.bat**. The first run downloads dependencies. Keep the terminal open while editing. Close the terminal to stop the server.
+## Try a classroom batch
 
-## Manual start
+1. Open the editor with the built-in sample or choose one or more unlocked PDFs.
+2. Choose **CSV names** and download the sample CSV. Replace the fictional names with your own list in a UTF-8 file with a `name` or `नाम` header.
+3. Type a watermark such as `For {name} · Class 12`. Select a row to preview. Every name is exported, including duplicates.
+4. Choose placement and opacity. On touch screens select **Custom** before dragging. Leave Pages blank or enter a range such as `1,3-5` that exists in every selected PDF.
+5. Download and check the results before sharing. One output saves as PDF. Multiple outputs are numbered in a ZIP, grouped by PDF in selection order and then by CSV row. For two PDFs and three names, 001–003 correspond to the first PDF and 004–006 to the second. Names are omitted from archive filenames unless already present in the original PDF filename. Send each person only their own extracted copy.
 
-From the project directory run
+Use **Text** for a single repeated label or **Logo** to place an image. Saved templates include text and layout in this browser, excluding images, CSV data and PDFs. Use Delete to remove a template on shared devices.
+
+## Run locally
+
+Use Node.js 22 or 24 with npm and recent Edge or Chrome. Windows users can extract the source and run Start-Watermark.bat. For manual setup run
 
 ```sh
 npm ci --omit=optional --ignore-scripts
 npm start
 ```
 
-Open http://127.0.0.1:4873/ in a recent Edge or Chrome browser. Stop with Ctrl+C.
+Visit http://127.0.0.1:4874/ and keep the terminal open. The first install needs internet. The local app can run offline afterward. Stop it with Ctrl+C. For static hosting, run `npm run build` and serve the contents of `dist/` over HTTP or HTTPS with JavaScript MIME types for .mjs files.
 
-## Use
+## Privacy and limits
 
-1. Try the built-in sample or choose **Open PDF**. Drag and drop also works.
-2. Enter your watermark, for example **मोहित कुमार**. Adjust the sliders and placement.
-3. Leave Pages blank for the entire file or enter a selection such as `1,3-5`. Check the preview using the arrows.
-4. Choose **Download PDF** and inspect the saved copy.
+- The editor processes documents in browser memory. The hosted site downloads application assets. Use the local build for offline work.
+- Watermarks are visible images that PDF editors can remove. They provide no access control. Original page content stays in PDF form. Editing can invalidate signatures. Password-protected documents are unsupported.
+- Batch limits are 200 outputs and 150 MiB of combined PDF data. Use smaller batches on low-memory devices. CSV must be below 1 MiB with names up to 100 characters. Logos can be up to 10 MiB.
+- Use fictional documents when sharing feedback. Never post student information or private PDFs in issues.
 
-## Privacy and limitations
+## Verification and contributions
 
-The local server only serves static application files on loopback. PDF processing runs in the browser. No upload service, account, analytics or API key is needed. The installed app can run offline.
-
-The browser draws the text as a transparent image. The original page content remains in PDF form. The watermark is visual and can be removed by a PDF editor. It does not prevent copying. Use unlocked, unsigned PDFs. Editing can invalidate digital signatures. Large documents require enough free memory for both input and output.
-
-## Tests
-
-Run `npm test` for page selection and geometry tests. For the optional browser test, keep the server running, install Microsoft Edge and run the following in a second terminal.
-
-```sh
-npm install --no-save --package-lock=false playwright
-node tests/browser.cjs
-```
-
-The browser test creates a four-page document in memory and checks the exported pages after reopening. It also writes preview.png and mobile.png using sample content.
+Run `npm test` for page geometry, filenames and CSV handling. With the local server running, use `npm run test:browser` in another terminal. The local test uses Edge and updates preview.png and mobile.png using synthetic inputs. CI uses Playwright Chromium. See [Contributing](CONTRIBUTING.md) and [Changelog](CHANGELOG.md).
 
 ## License
 
-MIT for the application. Third-party packages retain their respective licenses, including PDF.js (Apache-2.0), pdf-lib (MIT) and Noto Sans Devanagari (OFL-1.1).
+[MIT](LICENSE) for CosmicMark. The build includes notices for PDF.js, pdf-lib, Papa Parse, fflate and Noto Sans Devanagari in notices.txt.

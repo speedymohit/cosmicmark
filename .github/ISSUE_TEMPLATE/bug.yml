@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible error using a fictional example.
+body:
+  - type: markdown
+    attributes:
+      value: Never share real student details, licensed notes, passwords or private documents.
+  - type: input
+    id: platform
+    attributes:
+      label: Browser, device and CosmicMark version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it with the sample PDF?
+      description: Include the mode, placement, rotation and page range.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
